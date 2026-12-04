@@ -1,0 +1,20 @@
+name: Aktualizuj gazete
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/pobierz_gazety.py
+        env:
+          MAX_DOWNLOAD: "6"
+      - run: |
+          git config user.name "karlino-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add gazeta
+          git diff --cached --quiet || (git commit -m "Aktualizacja gazety" && git pull --rebase && git push)
