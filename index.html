@@ -162,7 +162,7 @@ var GL=[];
 function loadGaz(){msg("Gazeta","Ładowanie…");fetch("gazeta/lista.json").then(function(r){return r.json()}).then(function(l){GL=l;
 $("pc").innerHTML="<h2>Gazeta</h2>"+l.map(function(g,i){return"<div class='card'><span class='pill'>"+esc(g.data)+"</span><h3>"+esc(g.tytul)+"</h3><p>"+esc(g.opis)+"</p><button class='go' style='width:auto;padding:0 22px;height:42px' onclick='openGaz("+i+")'>Czytaj</button></div>"}).join("")}).catch(function(){msg("Gazeta","Nie znaleziono gazeta/lista.json. Wgraj cały folder na hosting.")})}
 var pdf=null,pg=1,z=1;
-function openGaz(i){var g=GL[i];$("rd").classList.add("on");$("rd-t").textContent=g.tytul;$("rd-dl").href=g.plik;$("rd-m").innerHTML="Ładowanie…";$("rd-c").style.display="none";pdf=null;
+function openGaz(i){var g=GL[i];if(!g.plik){window.open(g.zrodlo,"_blank");return}$("rd").classList.add("on");$("rd-t").textContent=g.tytul;$("rd-dl").href=g.plik;$("rd-m").innerHTML="Ładowanie…";$("rd-c").style.display="none";pdf=null;
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 pdfjsLib.getDocument(g.plik).promise.then(function(d){pdf=d;pg=1;z=1;$("rd-m").innerHTML="";$("rd-c").style.display="inline-block";page()}).catch(function(){$("rd-m").innerHTML="Nie można otworzyć pliku "+esc(g.plik)+". Wgraj PDF do folderu gazeta"+(g.zrodlo?" albo <a href='"+esc(g.zrodlo)+"' target='_blank' rel='noopener'>otwórz oryginał</a>":"")+"."})}
 function page(){if(!pdf)return;pdf.getPage(pg).then(function(p){var w=$("rd-b").clientWidth-16,v=p.getViewport({scale:1}),sc=w/v.width*z,r=window.devicePixelRatio||1,vp=p.getViewport({scale:sc*r}),c=$("rd-c");
