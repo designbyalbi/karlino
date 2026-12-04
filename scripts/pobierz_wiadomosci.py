@@ -5,8 +5,10 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 BASE = "https://karlino.pl"
-LIMIT = 12
+LIMIT = 16
 OUT = "wiadomosci.json"
+BAD = {"", "Gmina Karlino", "Lista wiadomości", "Wiadomości"}
+DATE = r"\b\d{1,2}\.\d{1,2}\.\d{4}\b"
 
 def get(url):
     req = Request(url, headers={"User-Agent": "KarlinoApp/1.0 (resident app)", "Accept-Language": "pl"})
@@ -23,37 +25,56 @@ def meta(h, prop):
          or re.search(r'<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']%s["\']' % p, h, re.I))
     return html.unescape(m.group(1)).strip() if m else ""
 
-def parse_article(url, page):
-    m = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S | re.I)
-    title = clean(m.group(1)) if m else meta(page, "og:title")
-    text = clean(page)
-    d = re.search(r"\b\d{1,2}\.\d{2}\.\d{2,4}\b", text)
-    k = re.search(r"Kategoria:\s*(\w+)", text)
-    desc = meta(page, "og:description")
-    if not desc:
-        for p in re.findall(r"<p[^>]*>(.*?)</p>", page, re.S | re.I):
-            c = clean(p)
-            if len(c) > 40:
-                desc = c
-                break
-    img = meta(page, "og:image")
-    return {"tytul": title, "data": d.group(0) if d else "", "kategoria": k.group(1) if k else "",
-            "tekst": desc[:300], "link": url, "obraz": urljoin(BASE, img) if img else ""}
+def pick_title(page, fallback):
+    cands = [meta(page, "og:title")]
+    m = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+    if m:
+        cands.append(clean(m.group(1)).split(" | ")[0].strip())
+    for tag in ("h1", "h2"):
+        cands += [clean(x) for x in re.findall(r"<%s[^>]*>(.*?)</%s>" % (tag, tag), page, re.S | re.I)]
+    for c in cands:
+        if c and c not in BAD:
+            return c
+    return fallback
 
 def main():
     idx = get(BASE + "/wiadomosci")
-    paths = []
-    for m in re.finditer(r'href=["\'](?:https?://(?:www\.)?karlino\.pl)?(/wiadomosci/\d+/[^"\'#?\s]*)', idx):
-        if m.group(1) not in paths:
-            paths.append(m.group(1))
+    link_re = r'<a[^>]+href=["\'](?:https?://(?:www\.)?karlino\.pl)?(/wiadomosci/(\d+)/[^"\'#?\s]*)["\'][^>]*>(.*?)</a>'
+    found = {}
+    for m in re.finditer(link_re, idx, re.S | re.I):
+        path, nid, txt = m.group(1), m.group(2), clean(m.group(3))
+        f = found.setdefault(path, {"id": nid, "txt": "", "date": "", "kat": ""})
+        if len(txt) > len(f["txt"]):
+            f["txt"] = txt
+        tail = idx[m.end():m.end() + 800]
+        if not f["date"]:
+            d = re.search(DATE, clean(tail))
+            f["date"] = d.group(0) if d else ""
+        if not f["kat"]:
+            k = re.search(r'kategoria/\d+/[^"\']*["\'][^>]*>([^<]+)<', tail)
+            f["kat"] = clean(k.group(1)) if k else ""
     items = []
-    for p in paths[:LIMIT]:
+    for path, f in list(found.items())[:LIMIT]:
         try:
-            a = parse_article(BASE + p, get(BASE + p))
-            if a["tytul"]:
-                items.append(a)
+            page = get(BASE + path)
         except Exception as e:
-            print("pominięto", p, e, file=sys.stderr)
+            print("pominięto", path, e, file=sys.stderr)
+            continue
+        title = pick_title(page, f["txt"])
+        img = re.search(r'https://cms-v2-files\.idcom-jst\.pl/sites/\d+/wiadomosci/%s/fotos/[^"\'\s)<>]+' % f["id"], idx + page)
+        desc = meta(page, "og:description")
+        if desc in BAD or desc == title:
+            desc = ""
+        if not desc:
+            for p in re.findall(r"<p[^>]*>(.*?)</p>", page, re.S | re.I):
+                c = clean(p)
+                if len(c) > 40:
+                    desc = c
+                    break
+        k = re.search(r"Kategoria:\s*(\w+)", clean(page))
+        items.append({"tytul": title, "data": f["date"], "kategoria": f["kat"] or (k.group(1) if k else ""),
+                      "tekst": desc[:300], "link": BASE + path, "obraz": img.group(0) if img else ""})
+    items = [i for i in items if i["tytul"]]
     if not items:
         print("Nie znaleziono wiadomości (zmieniła się strona?). Plik bez zmian.", file=sys.stderr)
         sys.exit(1)
