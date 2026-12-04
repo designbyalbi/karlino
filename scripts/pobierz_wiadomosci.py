@@ -9,7 +9,7 @@ LIMIT = 12
 OUT = "wiadomosci.json"
 
 def get(url):
-    req = Request(url, headers={"User-Agent": "KarlinoApp/1.0 (aplikacja mieszkańców)"})
+    req = Request(url, headers={"User-Agent": "KarlinoApp/1.0 (resident app)", "Accept-Language": "pl"})
     return urlopen(req, timeout=30).read().decode("utf-8", "replace")
 
 def clean(s):
