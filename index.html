@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karlino – mapa miejsc</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--y:#F9B500;--ink:#1d1b16;--card:#fff;--mut:#6b6a63;--chip:#f3f1ea}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 15px/1.4 "Nunito","Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{position:relative;height:100%;overflow:hidden}
+#map{position:absolute;inset:0;z-index:0}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;right:14px;height:50px;background:#fff;border-radius:25px;display:flex;align-items:center;gap:10px;padding:0 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:1100}
+.search input{flex:1;border:0;background:transparent;font:700 16px "Nunito",sans-serif;color:var(--ink);outline:0;min-width:0}
+.search button,.fab2{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:0;display:flex}
+.side{position:absolute;right:14px;bottom:176px;display:flex;flex-direction:column;gap:10px;z-index:1100}
+.fab2{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.2);font:800 22px "Nunito",sans-serif}
+.mk{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);position:relative}
+.mk i{position:absolute;inset:7px;border-radius:50%}
+.me{width:18px;height:18px;border-radius:50%;background:#2a7de1;border:3px solid #fff;box-shadow:0 0 0 8px rgba(42,125,225,.25)}
+.attr{position:absolute;left:14px;bottom:84px;z-index:1100;font:600 10px "Nunito",sans-serif;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:6px}
+.attr a{color:var(--ink)}
+.nav{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:62px;background:#1d1b16;border-radius:31px;display:flex;align-items:center;z-index:1400;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.nav .it{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:transparent;color:#cfcabb;font:700 10px "Nunito",sans-serif;cursor:pointer}
+.nav .it.on{color:var(--y)}.nav .gap{flex:0 0 74px}
+.plus{position:absolute;left:50%;top:-24px;width:66px;height:66px;margin-left:-33px;border-radius:50%;background:var(--y);border:5px solid #fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .25s}
+.open .plus{transform:rotate(45deg)}
+.fan{position:absolute;left:50%;bottom:66px;width:0;height:0}
+.fan button{position:absolute;left:-26px;bottom:0;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--mut);font:800 18px "Nunito",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;transform:scale(0);opacity:0;transition:all .25s}
+.fan button.on{background:var(--y);color:#1d1b16}
+.open .fan button{transform:translate(var(--dx),var(--dy));opacity:1}
+.fan small{position:absolute;left:50%;top:54px;transform:translateX(-50%);font:800 10px "Nunito",sans-serif;white-space:nowrap;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.sheet,.panel{position:absolute;background:#fff;z-index:1200;transition:transform .3s}
+.sheet{left:10px;right:10px;bottom:calc(90px + env(safe-area-inset-bottom,0px));border-radius:26px;padding:10px 18px 16px;box-shadow:0 -6px 30px rgba(0,0,0,.2);transform:translateY(140%)}
+.sheet.on,.panel.on{transform:none}
+.grab{width:44px;height:4px;border-radius:2px;background:#999;opacity:.4;margin:0 auto 10px}
+.pill{display:inline-block;padding:3px 12px;border-radius:12px;background:var(--chip);font-size:12px;font-weight:800}
+.sheet h3{margin:8px 0 2px;font-size:20px;font-weight:800}.sheet p{margin:0 0 10px;color:var(--mut)}
+.modes{display:flex;gap:8px;margin-bottom:10px}
+.modes button{flex:1;height:44px;border-radius:12px;border:2px solid var(--chip);background:#fff;font:800 13px "Nunito",sans-serif;color:var(--ink);cursor:pointer}
+.modes button.on{background:#1d1b16;color:var(--y);border-color:#1d1b16}
+.go{width:100%;height:50px;border:0;border-radius:25px;background:var(--y);color:#1d1b16;font:800 17px "Nunito",sans-serif;cursor:pointer}
+.rt{margin:0 0 10px;padding:9px 12px;background:var(--chip);border-radius:14px;font-size:13px}
+.lnk{display:block;text-align:center;margin-top:8px;font-size:13px;color:var(--ink)}
+.panel{left:0;right:0;top:76px;bottom:0;border-radius:28px 28px 0 0;padding:14px 16px 110px;overflow:auto;transform:translateY(105%)}
+.panel h2{margin:4px 0 12px;font-size:22px;font-weight:800}
+.card{background:var(--chip);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:6px 0 4px;font-size:17px;font-weight:800}.card p{margin:0 0 8px}
+.card a.b{display:inline-block;background:var(--y);color:#1d1b16;padding:8px 16px;border-radius:18px;text-decoration:none;font-weight:800}
+.note{font-size:13px;color:var(--mut)}
+.toast{position:absolute;top:74px;left:50%;transform:translateX(-50%);background:#1d1b16;color:#fff;padding:8px 14px;border-radius:16px;font-size:13px;z-index:1500;display:none}
+.rd{position:fixed;inset:0;background:#2b2b2b;z-index:3000;display:none;flex-direction:column}.rd.on{display:flex}
+.rd-h,.rd-f{display:flex;align-items:center;gap:8px;background:#1d1b16;color:#fff;padding:10px 12px}
+.rd-h{padding-top:calc(10px + env(safe-area-inset-top,0px))}.rd-f{justify-content:center;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.rd-h b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd button,.rd-h a{border:0;border-radius:18px;background:#F9B500;color:#1d1b16;font:800 15px "Nunito",sans-serif;padding:8px 14px;cursor:pointer;text-decoration:none}
+.rd-b{flex:1;overflow:auto;text-align:center;padding:8px}.rd-b canvas{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.rd-m{color:#fff;padding:20px}.rd-m a{color:#F9B500}
+.dz{position:absolute;top:0;left:0;right:0;height:60px;touch-action:none;z-index:3;cursor:grab}.panel .dz{position:sticky;top:0;margin:-14px -16px -46px;height:60px}
+</style></head><body>
+<div class="app" id="app">
+<div id="map"></div><div class="toast" id="toast"></div>
+<div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+<div class="search"><svg class="ico" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg>
+<input id="q" placeholder="Szukaj miejsca lub adresu" autocomplete="off"><button id="clr" aria-label="Wyczyść"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="side"><button class="fab2" id="zi">+</button><button class="fab2" id="zo">−</button>
+<button class="fab2" id="loc" aria-label="Moja pozycja"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<button class="fab2" id="rst" aria-label="Centrum Karlina"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-4 0 2-6z"/></svg></button></div>
+<div class="sheet" id="sheet"><div class="grab"></div><span class="pill" id="s-t"></span><h3 id="s-n"></h3><p id="s-d"></p><div id="s-x" style="font-size:14px;margin-bottom:10px"></div>
+<div class="modes" id="modes"><button data-m="foot" class="on">Pieszo</button><button data-m="bike">Rower</button><button data-m="car">Auto</button></div>
+<div class="rt" id="s-r" hidden></div><button class="go" id="go">Wyznacz trasę</button><a class="lnk" id="gm" target="_blank" rel="noopener">Otwórz w Mapach Google</a></div>
+<div class="panel" id="panel"><div class="grab"></div><div id="pc"></div></div>
+<div class="nav" id="nav"><div class="fan" id="fan"></div>
+<button class="it on" data-t="map"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Mapa</button>
+<button class="it" data-t="news"><svg class="ico" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4zM10 21h4"/></svg>Wiadomości</button>
+<span class="gap"></span>
+<button class="it" data-t="gaz"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Gazeta</button>
+<button class="it" data-t="info"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v6"/></svg>Katalog</button>
+<button class="plus" id="plus" aria-label="Warstwy"><svg class="ico" style="width:30px;height:30px;stroke-width:2.6" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+</div>
+<div class="rd" id="rd"><div class="rd-h"><button id="rd-x">Zamknij</button><b id="rd-t"></b><a id="rd-dl" download>PDF</a></div><div class="rd-b" id="rd-b"><div class="rd-m" id="rd-m"></div><canvas id="rd-c"></canvas></div>
+<div class="rd-f"><button id="rd-z1">−</button><button id="rd-p">‹</button><span id="rd-n"></span><button id="rd-nx">›</button><button id="rd-z2">+</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},HOME=[54.0365,15.8780];
+var C={main:["Najważniejsze","#1d1b16","#F9B500","★",-120,-52],niche:["Niszowe","#F9B500","#1d1b16","◆",-62,-94],biz:["Sklepy, firmy, usługi","#2f6f4f","#fff","●",0,-114],king:["Ślady królów","#8a5a00","#fff","♛",62,-94],shelter:["Schrony","#3b5568","#fff","▣",120,-52]};
+/* Współrzędne PRZYBLIŻONE – popraw po sprawdzeniu (przytrzymaj palec na mapie, by odczytać współrzędne). */
+var P=[
+{"n": "Urząd Miejski w Karlinie", "c": "main", "ll": [54.033364, 15.876473], "a": "Plac Jana Pawła II 6", "t": "94 311 72 73", "h": "pn–pt 7:00–15:00", "d": "Ratusz z 1908 r. – eklektyczny budynek z elementami neogotyku i neorenesansu, obok kościoła."},
+{"n": "Kościół św. Michała Archanioła", "c": "main", "ll": [54.0336582, 15.8762825], "a": "Plac Jana Pawła II 8", "t": "94 311 72 64", "d": "Gotycki kościół z ok. 1510 r., dawniej kościół biskupów kamieńskich. Zachowało się gotyckie wnętrze ze sklepieniami krzyżowo-żebrowymi."},
+{"n": "Stacja kolejowa Karlino", "c": "main", "ll": [54.045246, 15.883261], "a": "ul. Dworcowa", "d": "Stacja kolejowa na linii przecinającej miasto."},
+{"n": "Kamień młyński", "c": "niche", "ll": [54.0352409, 15.8759543], "a": "ul. Koszalińska 17", "d": "Głaz z tablicą informacyjną. Wg tablicy to kamień z XIX w., zakupiony i pozostawiony w parku dworskim."},
+{"n": "Kanał Młyński", "c": "niche", "ll": [54.0365, 15.875], "d": "Ciąg pieszy wzdłuż Kanału Młyńskiego i Parsęty. Pozycja orientacyjna."},
+{"n": "Stary Kolejowy Szlak", "c": "niche", "ll": [54.0425, 15.883], "d": "Trasa rowerowa Bezpraw – Karlino (ok. 30,8 km). Pozycja orientacyjna."},
+{"n": "Miejsce przejścia króla", "c": "king", "ll": [54.034, 15.877], "d": "Zarezerwowany punkt. Dodam po weryfikacji historycznej."},
+{"n": "Schron – lokalizacja 1", "c": "shelter", "ll": [54.0345, 15.875], "d": "Przykładowy znacznik. Publicznego planu schronów nie znalazłem."},
+{"n": "Schron – lokalizacja 2", "c": "shelter", "ll": [54.036, 15.88], "d": "Przykładowy znacznik do uzupełnienia."},
+{"n": "Dino", "c": "biz", "ll": [54.0386506, 15.8809069], "a": "ul. Koszalińska 90A", "h": "pn–sob 6:00–22:30; niedz. zwykle nieczynne (w niedziele handlowe ok. 8:30–20:30)", "d": "Sklep spożywczy z pieczywem wypiekanym na miejscu."},
+{"n": "Stokrotka", "c": "biz", "ll": [54.0351829, 15.8789775], "a": "ul. Koszalińska 40", "t": "81 888 92 00", "h": "pn–pt 6:00–22:00; sob 6:30–22:00; niedz. zwykle nieczynne (w handlowe ok. 9:00–20:00)", "w": "https://stokrotka.pl", "d": "Market z parkingiem i paczkomatem. Numer telefonu to infolinia sieci."},
+{"n": "Biedronka", "c": "biz", "ll": [54.042114, 15.8818631], "a": "ul. Koszalińska 85c", "t": "800 080 010", "h": "pn–sob 6:00–22:30; niedz. nieczynne poza handlowymi (wtedy ok. 8:00–22:00)", "w": "https://www.biedronka.pl", "d": "Sklep sieci Biedronka. Telefon to infolinia sieci. Godziny zmieniają się w święta."},
+{"n": "Homanit Polska", "c": "biz", "ll": [54.0633487, 15.8728754], "a": "ul. Kołobrzeska 17-19", "t": "94 310 04 00", "h": "załadunek całodobowo", "w": "http://www.homanit.pl", "d": "Producent cienkich płyt MDF i HDF. Spółka zarejestrowana w 2004 r."},
+{"n": "Żabka", "c": "biz", "ll": [54.033633, 15.8772011], "a": "ul. Koszalińska 2/7", "h": "pn–sob 6:00–23:00; niedz. 11:00–20:00", "d": "Sklep Żabka z gorącymi przekąskami."},
+{"n": "DHL POP – punkt obsługi paczek", "c": "biz", "ll": [54.0340809, 15.8775548], "a": "ul. Koszalińska 15", "t": "94 311 69 56", "h": "pn–pt 10:00–18:00; sob 10:00–14:00", "d": "Nadawanie i odbiór przesyłek."},
+{"n": "Automat DHL BOX 24/7", "c": "biz", "ll": [54.0366255, 15.8770552], "a": "ul. Fryderyka Chopina 3", "h": "całodobowo", "d": "Automat paczkowy."},
+{"n": "Gabinet stomatologiczny M. Grosz", "c": "biz", "ll": [54.032626, 15.877087], "a": "ul. Szczecińska 3", "t": "94 311 73 07", "h": "wt 14:30–18:00; śr 8:00–12:30; czw 14:30–18:00; pt 8:00–12:30; pn nieczynne", "d": "Indywidualna praktyka stomatologiczna. Drugi numer: 608 738 696."},
+{"n": "Zespół Szkół w Karlinie (Technikum)", "c": "biz", "ll": [54.037252, 15.874123], "a": "ul. ks. Brzóskiego 6", "t": "535 986 126", "h": "pn–pt 8:00–15:00", "d": "Zespół Szkół z technikum."},
+{"n": "Gabinet stomatologiczny A. Kozłowska", "c": "biz", "q": "Szymanowskiego 4a, 78-230 Karlino", "a": "ul. Szymanowskiego 4a", "d": "Indywidualna praktyka stomatologiczna. Pinezka z adresu, brak telefonu i godzin."},
+{"n": "Gabinet stomatologiczny Lek Stom", "c": "biz", "q": "4 Marca 1, 78-230 Karlino", "a": "ul. 4 Marca 1", "d": "Prywatny gabinet stomatologiczny. Pinezka z adresu, brak telefonu i godzin."},
+{"n": "Przychodnia Folk-Med (Karlino)", "c": "biz", "t": "94 311 35 61", "h": "pielęgniarka POZ: wt 8:00–12:00, śr 15:00–18:00, czw 8:00–12:00", "d": "Adresu przychodni w Karlinie nie potwierdziłem, więc nie ma pinezki."}];
+var map=L.map("map",{zoomControl:false,attributionControl:false}).setView(HOME,15);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+var G={},mk=[],me=null,rl=null,cur=null,mode="foot",on={main:1,niche:1,biz:1,king:1,shelter:0};
+Object.keys(C).forEach(function(k){G[k]=L.layerGroup();if(on[k])G[k].addTo(map)});
+function addMk(p,i){var k=C[p.c];p.m=L.marker(p.ll,{icon:L.divIcon({className:"",html:'<div class="mk" style="background:'+k[1]+'"><i style="background:'+k[2]+'"></i></div>',iconSize:[30,30],iconAnchor:[15,34]})}).on("click",function(){sel(i)}).addTo(G[p.c])}
+var gq=[];P.forEach(function(p,i){if(p.ll)addMk(p,i);else if(p.q)gq.push(p)});
+function geoNext(){var p=gq.shift();if(!p)return;var c=null;try{c=JSON.parse(localStorage.getItem("g:"+p.n))}catch(e){}
+if(c){p.ll=c;addMk(p,P.indexOf(p));return geoNext()}
+fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pl&q="+encodeURIComponent(p.q)).then(function(r){return r.json()}).then(function(j){if(j.length){p.ll=[+j[0].lat,+j[0].lon];try{localStorage.setItem("g:"+p.n,JSON.stringify(p.ll))}catch(e){}addMk(p,P.indexOf(p))}}).catch(function(){}).then(function(){setTimeout(geoNext,1100)})}
+geoNext();
+Object.keys(C).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.className=on[k]?"on":"";b.style.setProperty("--dx",C[k][4]+"px");b.style.setProperty("--dy",C[k][5]+"px");b.innerHTML=C[k][3]+"<small>"+C[k][0]+"</small>";
+b.onclick=function(){on[k]=!on[k];on[k]?G[k].addTo(map):map.removeLayer(G[k]);b.classList.toggle("on",!!on[k])};$("fan").appendChild(b)});
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(function(){e.style.display="none"},3500)}
+function clearRoute(){if(rl){map.removeLayer(rl);rl=null}$("s-r").hidden=true}
+function sel(i){cur=i;var p=P[i];clearRoute();$("s-t").textContent=C[p.c][0];$("s-n").textContent=p.n;$("s-d").textContent=p.d||"";
+function row(l,v){return"<div style='margin:2px 0'><b>"+l+":</b> "+v+"</div>"}var x="";
+if(p.a)x+=row("Adres",esc(p.a));
+if(p.c=="biz"||p.t||p.h){x+=row("Telefon",p.t?"<a href='tel:"+p.t.replace(/\s/g,"")+"'>"+esc(p.t)+"</a>":"brak danych");x+=row("Godziny",p.h?esc(p.h):"brak danych")}
+if(p.w)x+=row("WWW","<a href='"+esc(p.w)+"' target='_blank' rel='noopener'>"+esc(p.w.replace(/^https?:\/\/(www\.)?/,""))+"</a>");
+$("s-x").innerHTML=x;$("gm").href=p.ll?"https://www.google.com/maps/dir/?api=1&destination="+p.ll[0]+","+p.ll[1]:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.n+" Karlino");
+$("sheet").classList.add("on");$("panel").classList.remove("on");if(p.ll)map.flyTo(p.ll,17)}
+function route(){var p=P[cur];if(!p.ll){$("s-r").hidden=false;$("s-r").textContent="Brak współrzędnych tego miejsca.";return}var o=me?me.getLatLng():L.latLng(HOME),r=$("s-r");r.hidden=false;r.textContent="Szukam trasy…";
+var prof={foot:"routed-foot",bike:"routed-bike",car:"routed-car"}[mode];
+fetch("https://routing.openstreetmap.de/"+prof+"/route/v1/driving/"+o.lng+","+o.lat+";"+p.ll[1]+","+p.ll[0]+"?overview=full&geometries=geojson").then(function(x){return x.json()}).then(function(j){
+var t=j.routes[0];if(rl)map.removeLayer(rl);rl=L.geoJSON(t.geometry,{style:{color:"#F9B500",weight:7,opacity:.95}}).addTo(map);map.fitBounds(rl.getBounds(),{paddingTopLeft:[30,90],paddingBottomRight:[30,330]});
+r.textContent=(me?"Z Twojej pozycji":"Z centrum Karlina")+" · "+(t.distance/1000).toFixed(1)+" km · "+Math.max(1,Math.round(t.duration/60))+" min"}).catch(function(){r.textContent="Nie udało się pobrać trasy. Użyj Map Google poniżej."})}
+$("go").onclick=route;
+$("modes").onclick=function(e){var b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[].forEach.call($("modes").children,function(x){x.classList.toggle("on",x==b)});if(rl)route()};
+function locate(){map.locate({setView:true,maxZoom:17,enableHighAccuracy:true})}
+map.on("locationfound",function(e){if(me)map.removeLayer(me);me=L.marker(e.latlng,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(map)});
+map.on("locationerror",function(){toast("Brak dostępu do lokalizacji. Zezwól w ustawieniach przeglądarki.")});
+map.on("contextmenu",function(e){toast(e.latlng.lat.toFixed(5)+", "+e.latlng.lng.toFixed(5))});
+map.on("click",function(){$("sheet").classList.remove("on")});
+$("loc").onclick=locate;$("zi").onclick=function(){map.zoomIn()};$("zo").onclick=function(){map.zoomOut()};
+$("rst").onclick=function(){clearRoute();$("sheet").classList.remove("on");map.flyTo(HOME,15)};
+$("clr").onclick=function(){$("q").value="";$("q").blur()};
+$("q").onkeydown=function(e){if(e.key!="Enter")return;var q=this.value.trim().toLowerCase();this.blur();if(!q)return;
+var i=P.findIndex(function(p){return p.n.toLowerCase().indexOf(q)>=0});
+if(i>=0){if(!on[P[i].c])$("fan").querySelector('[data-k="'+P[i].c+'"]').click();sel(i);return}
+fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pl&viewbox=15.75,54.10,16.0,53.98&q="+encodeURIComponent(q+" Karlino")).then(function(r){return r.json()}).then(function(j){
+if(!j.length)return toast("Nie znaleziono: "+q);map.flyTo([+j[0].lat,+j[0].lon],17);toast(j[0].display_name.split(",").slice(0,3).join(","))}).catch(function(){toast("Wyszukiwanie adresów niedostępne")})};
+$("plus").onclick=function(){$("nav").classList.toggle("open")};
+var T={info:'<h2>O mapie</h2><div class="card"><h3>Dane mapy</h3><p>© autorzy OpenStreetMap. Punkty mają przybliżone współrzędne.</p></div><div class="card"><h3>Poprawianie punktów</h3><p>Przytrzymaj palec na mapie, by zobaczyć współrzędne miejsca.</p></div>'};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+function msg(h,t){$("pc").innerHTML="<h2>"+h+"</h2><div class='card'>"+t+"</div>"}
+function catalog(){$("pc").innerHTML="<h2>Katalog miejsc</h2>"+P.map(function(p,i){return p.c=="shelter"||p.c=="king"?"":"<div class='card' onclick='pick("+i+")' style='cursor:pointer'><span class='pill'>"+esc(C[p.c][0])+"</span><h3>"+esc(p.n)+"</h3><p>"+esc(p.a||p.d||"")+"</p></div>"}).join("")+"<p class='note'>© autorzy OpenStreetMap. Pozycje, telefony i godziny pochodzą z Map Google (stan: 4.12.2026) i mogą się zmienić.</p>"}
+function pick(i){document.querySelectorAll(".nav .it").forEach(function(e){e.classList.toggle("on",e.dataset.t=="map")});sel(i)}
+function loadNews(){msg("Wiadomości","Ładowanie…");fetch("wiadomosci.json?t="+Date.now()).then(function(r){return r.json()}).then(function(l){
+$("pc").innerHTML="<h2>Wiadomości</h2>"+l.map(function(n){return"<div class='card'><span class='pill'>"+esc(n.data)+(n.kategoria?" · "+esc(n.kategoria):"")+"</span>"+(n.obraz?"<img src='"+esc(n.obraz)+"' alt='' loading='lazy' style='width:100%;border-radius:14px;margin:8px 0 0'>":"")+"<h3>"+esc(n.tytul)+"</h3><p>"+esc(n.tekst)+"</p>"+(n.link?"<a class='b' href='"+esc(n.link)+"' target='_blank' rel='noopener'>Czytaj dalej</a>":"")+"</div>"}).join("")}).catch(function(){msg("Wiadomości","Nie znaleziono wiadomosci.json. Wgraj cały folder na hosting.")})}
+var GL=[];
+function loadGaz(){msg("Gazeta","Ładowanie…");fetch("gazeta/lista.json").then(function(r){return r.json()}).then(function(l){GL=l;
+$("pc").innerHTML="<h2>Gazeta</h2>"+l.map(function(g,i){return"<div class='card'><span class='pill'>"+esc(g.data)+"</span><h3>"+esc(g.tytul)+"</h3><p>"+esc(g.opis)+"</p><button class='go' style='width:auto;padding:0 22px;height:42px' onclick='openGaz("+i+")'>Czytaj</button></div>"}).join("")}).catch(function(){msg("Gazeta","Nie znaleziono gazeta/lista.json. Wgraj cały folder na hosting.")})}
+var pdf=null,pg=1,z=1;
+function openGaz(i){var g=GL[i];$("rd").classList.add("on");$("rd-t").textContent=g.tytul;$("rd-dl").href=g.plik;$("rd-m").innerHTML="Ładowanie…";$("rd-c").style.display="none";pdf=null;
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+pdfjsLib.getDocument(g.plik).promise.then(function(d){pdf=d;pg=1;z=1;$("rd-m").innerHTML="";$("rd-c").style.display="inline-block";page()}).catch(function(){$("rd-m").innerHTML="Nie można otworzyć pliku "+esc(g.plik)+". Wgraj PDF do folderu gazeta"+(g.zrodlo?" albo <a href='"+esc(g.zrodlo)+"' target='_blank' rel='noopener'>otwórz oryginał</a>":"")+"."})}
+function page(){if(!pdf)return;pdf.getPage(pg).then(function(p){var w=$("rd-b").clientWidth-16,v=p.getViewport({scale:1}),sc=w/v.width*z,r=window.devicePixelRatio||1,vp=p.getViewport({scale:sc*r}),c=$("rd-c");
+c.width=vp.width;c.height=vp.height;c.style.width=vp.width/r+"px";c.style.height=vp.height/r+"px";p.render({canvasContext:c.getContext("2d"),viewport:vp});$("rd-n").textContent=pg+" / "+pdf.numPages;$("rd-b").scrollTop=0})}
+$("rd-p").onclick=function(){if(pdf&&pg>1){pg--;page()}};$("rd-nx").onclick=function(){if(pdf&&pg<pdf.numPages){pg++;page()}};
+$("rd-z1").onclick=function(){z=Math.max(.6,z-.25);page()};$("rd-z2").onclick=function(){z=Math.min(4,z+.25);page()};
+$("rd-x").onclick=function(){$("rd").classList.remove("on")};
+document.querySelectorAll(".nav .it").forEach(function(b){b.onclick=function(){document.querySelectorAll(".nav .it").forEach(function(e){e.classList.remove("on")});b.classList.add("on");$("nav").classList.remove("open");
+var t=b.dataset.t;if(t=="map"){$("panel").classList.remove("on");return}
+if(t=="news")loadNews();else if(t=="gaz")loadGaz();else catalog();$("panel").classList.add("on");$("sheet").classList.remove("on")}});
+
+function swipeClose(el,close){var dz=document.createElement("div");dz.className="dz";el.insertBefore(dz,el.firstChild);var y0=null,dy=0;
+dz.addEventListener("pointerdown",function(e){y0=e.clientY;dy=0;el.style.transition="none";try{dz.setPointerCapture(e.pointerId)}catch(x){}});
+dz.addEventListener("pointermove",function(e){if(y0===null)return;dy=Math.max(0,e.clientY-y0);el.style.transform="translateY("+dy+"px)"});
+function end(){if(y0===null)return;y0=null;el.style.transition="";el.style.transform="";if(dy>60)close()}
+dz.addEventListener("pointerup",end);dz.addEventListener("pointercancel",end);
+dz.addEventListener("click",function(){if(dy<5&&false)close()})}
+swipeClose($("sheet"),function(){$("sheet").classList.remove("on");clearRoute()});
+swipeClose($("panel"),function(){$("panel").classList.remove("on");document.querySelectorAll(".nav .it").forEach(function(e){e.classList.toggle("on",e.dataset.t=="map")})});
+</script></body></html>
