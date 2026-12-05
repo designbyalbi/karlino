@@ -85,7 +85,7 @@ body{color:var(--ink);font:600 15px/1.4 "Nunito","Segoe UI",Arial,sans-serif;-we
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},HOME=[54.0365,15.8780];
-var C={main:["Najważniejsze","#1d1b16","#F9B500","★",-120,-52],niche:["Niszowe","#F9B500","#1d1b16","◆",-62,-94],biz:["Sklepy, firmy, usługi","#2f6f4f","#fff","●",0,-114],king:["Ślady królów","#8a5a00","#fff","♛",62,-94],shelter:["Schrony","#3b5568","#fff","▣",120,-52]};
+var C={main:["Najważniejsze","#1d1b16","#F9B500","★"],niche:["Niszowe","#F9B500","#1d1b16","◆"],poi:["Parki i rekreacja","#3e8e41","#fff","♣"],biz:["Sklepy, firmy, usługi","#2f6f4f","#fff","●"],king:["Ślady królów","#8a5a00","#fff","♛"],shelter:["Schrony","#3b5568","#fff","▣"],bike:["Ścieżki rowerowe","#1f7a8c","#fff","🚲"]};var ks=Object.keys(C);
 /* Współrzędne PRZYBLIŻONE – popraw po sprawdzeniu (przytrzymaj palec na mapie, by odczytać współrzędne). */
 var P=[
 {"n": "Urząd Miejski w Karlinie", "c": "main", "ll": [54.033364, 15.876473], "a": "Plac Jana Pawła II 6", "t": "94 311 72 73", "h": "pn–pt 7:00–15:00", "d": "Ratusz z 1908 r. – eklektyczny budynek z elementami neogotyku i neorenesansu, obok kościoła."},
@@ -108,10 +108,35 @@ var P=[
 {"n": "Zespół Szkół w Karlinie (Technikum)", "c": "biz", "ll": [54.037252, 15.874123], "a": "ul. ks. Brzóskiego 6", "t": "535 986 126", "h": "pn–pt 8:00–15:00", "d": "Zespół Szkół z technikum."},
 {"n": "Gabinet stomatologiczny A. Kozłowska", "c": "biz", "q": "Szymanowskiego 4a, 78-230 Karlino", "a": "ul. Szymanowskiego 4a", "d": "Indywidualna praktyka stomatologiczna. Pinezka z adresu, brak telefonu i godzin."},
 {"n": "Gabinet stomatologiczny Lek Stom", "c": "biz", "q": "4 Marca 1, 78-230 Karlino", "a": "ul. 4 Marca 1", "d": "Prywatny gabinet stomatologiczny. Pinezka z adresu, brak telefonu i godzin."},
-{"n": "Przychodnia Folk-Med (Karlino)", "c": "biz", "t": "94 311 35 61", "h": "pielęgniarka POZ: wt 8:00–12:00, śr 15:00–18:00, czw 8:00–12:00", "d": "Adresu przychodni w Karlinie nie potwierdziłem, więc nie ma pinezki."}];
+{"n": "Przychodnia Folk-Med (Karlino)", "c": "biz", "t": "94 311 35 61", "h": "pielęgniarka POZ: wt 8:00–12:00, śr 15:00–18:00, czw 8:00–12:00", "d": "Adresu przychodni w Karlinie nie potwierdziłem, więc nie ma pinezki."},
+{"n": "Park Miejski", "c": "poi", "ll": [54.0368961, 15.8732744], "a": "ul. Parkowa", "d": "Park nad Parsętą: szerokie alejki, plac zabaw i mała siłownia plenerowa. Domki dla owadów wykonali uczestnicy zajęć Karlińskiego Ośrodka Kultury."},
+{"n": "Park przy ul. Waryńskiego", "c": "poi", "ll": [54.0325019, 15.8741556], "a": "ul. Ludwika Waryńskiego", "d": "Mały park z kilkoma alejkami i rzeźbami gęsi."},
+{"n": "Plac zabaw w parku", "c": "poi", "ll": [54.0368504, 15.8733981], "a": "ul. Parkowa", "d": "Duży plac zabaw w parku miejskim."},
+{"n": "Skwer z fontanną", "c": "niche", "ll": [54.0336876, 15.8791564], "a": "ul. Konopnickiej 21", "d": "Fontanna z rzeźbami trzech strażaków upamiętnia pożar odwiertu z 1980 r. Wieczorem jest podświetlona. Obok parking, toaleta, zadaszone stojaki rowerowe i plac zabaw.", "h": "całodobowo"},
+{"n": "Plac zabaw przy fontannie", "c": "poi", "ll": [54.033317, 15.8791203], "a": "przy skwerze z fontanną", "d": "Plac zabaw z zestawem w kształcie statku, huśtawkami i pajęczyną."},
+{"n": "Mural „Wybuchowe Karlino”", "c": "niche", "ll": [54.037365, 15.8797671], "a": "ul. Koszalińska 65", "d": "Mural upamiętnia erupcję ropy i gazu z przełomu 1980/1981 r. Akcja gaszenia trwała około miesiąca."},
+{"n": "Niedokończona elektrownia wodna", "c": "niche", "ll": [54.025059, 15.8705771], "a": "las na południe od miasta", "d": "Poniemiecka budowla rozpoczęta w czasie II wojny światowej, nigdy nie ukończona. Dojście szlakiem przez las, teren zaniedbany, zachowaj ostrożność.", "h": "całodobowo"},
+{"n": "Muzeum Ziemi Karlińskiej", "c": "main", "ll": [54.035159, 15.8763259], "a": "ul. Szymanowskiego 17", "d": "Małe muzeum historii miasta i okolic, na poddaszu. Wystawy czasowe, m.in. o wybuchu odwiertu.", "t": "94 311 73 82"},
+{"n": "Regionalne Centrum Turystyki i Sportu", "c": "poi", "ll": [54.0384757, 15.8756733], "a": "ul. Kościuszki", "d": "Squash, bilard, basen, siłownia, kręgle i sala zabaw dla dzieci.", "t": "94 311 60 50"},
+{"n": "Stadion Miejski", "c": "poi", "ll": [54.0401483, 15.8743161], "a": "Karlino", "d": "Stadion miejski, miejsce imprez plenerowych."},
+{"n": "Kompleks Wodnik", "c": "poi", "ll": [54.0412106, 15.8841732], "a": "ul. Nadbrzeżna", "d": "Pole namiotowe, wypożyczalnia kajaków, plac zabaw, boisko do siatkówki plażowej i miejsce na ognisko.", "t": "606 415 847"},
+{"n": "Przystań kajakowa", "c": "poi", "ll": [54.0480735, 15.8705959], "a": "nad rzeką, północ miasta", "d": "Przystań na szlaku kajakowym: wiaty i miejsce na ognisko, bez toalet i pryszniców.", "h": "całodobowo"},
+{"n": "Karliński Ośrodek Kultury", "c": "poi", "ll": [54.036699, 15.8741263], "a": "ul. Parkowa 1", "d": "Dom kultury z zajęciami dla dzieci, młodzieży i dorosłych.", "t": "94 311 77 84"},
+{"n": "Cmentarz komunalny", "c": "poi", "ll": [54.0384549, 15.8725244], "a": "ul. Parkowa 2", "d": "Cmentarz przy parku."},
+{"n": "Cmentarz (wschód)", "c": "poi", "ll": [54.033559, 15.889254], "a": "wschodnia część miasta", "d": "Cmentarz.", "h": "całodobowo"},
+{"n": "Biblioteka Publiczna im. Z. Nałkowskiej", "c": "biz", "ll": [54.037357, 15.875859], "a": "ul. Traugutta 6", "d": "Biblioteka publiczna.", "t": "94 311 95 38", "h": "pn–pt 10:00–18:00; sob 11:00–15:00; niedz. nieczynne"},
+{"n": "Apteka Vita", "c": "biz", "ll": [54.0347026, 15.8783465], "a": "ul. Koszalińska 25", "d": "Apteka.", "t": "572 987 978", "h": "pn–pt 8:00–19:00; sob 8:00–14:00; niedz. nieczynne"},
+{"n": "Apteka Rodzinna", "c": "biz", "ll": [54.0406002, 15.8815199], "a": "ul. Koszalińska 83", "d": "Apteka.", "t": "884 284 776", "h": "pn–pt 8:00–18:00; sob 9:00–14:00; niedz. nieczynne"},
+{"n": "Poczta Polska", "c": "biz", "ll": [54.0366506, 15.879392], "a": "ul. Koszalińska 57", "d": "Urząd pocztowy.", "t": "94 311 73 79", "h": "pn 11:00–14:00 i 14:30–18:00; wt–pt 9:00–14:00 i 14:30–16:00; weekend nieczynne"},
+{"n": "Bankomat PKO BP", "c": "biz", "ll": [54.0354934, 15.8786628], "a": "ul. Koszalińska 39", "d": "Bankomat.", "h": "całodobowo"},
+{"n": "Stacja MOL", "c": "biz", "ll": [54.0445332, 15.886337], "a": "ul. Koszalińska 101", "d": "Stacja paliw.", "t": "94 311 78 25", "h": "całodobowo"},
+{"n": "Obiadek Karlino", "c": "biz", "ll": [54.0355196, 15.8786274], "a": "ul. Koszalińska 39/7", "d": "Domowe obiady, zwykle zestaw dnia.", "h": "pn–pt 10:00–16:30; sob 10:00–15:00; niedz. nieczynne"},
+{"n": "Lievito Pizza", "c": "biz", "ll": [54.0404788, 15.8812385], "a": "ul. Koszalińska 83", "d": "Pizzeria.", "t": "577 672 299", "h": "pn nieczynne; wt–czw 13:00–20:00; pt–sob 12:00–21:00; niedz. 12:00–20:00"},
+{"n": "Przychodnia NZOZ (Koszalińska 25)", "c": "biz", "ll": [54.0347026, 15.8784665], "a": "ul. Koszalińska 25", "d": "Podstawowa opieka zdrowotna.", "t": "94 311 62 66"},
+{"n": "Twój lekarz NZOZ", "c": "biz", "ll": [54.0339809, 15.8775548], "a": "ul. Koszalińska 15", "d": "Praktyka lekarska.", "t": "94 311 64 44", "h": "pn–pt 8:00–15:30; weekend nieczynne"}];
 var map=L.map("map",{zoomControl:false,attributionControl:false}).setView(HOME,15);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-var G={},mk=[],me=null,rl=null,cur=null,mode="foot",on={main:1,niche:1,biz:1,king:1,shelter:0};
+var G={},mk=[],me=null,rl=null,cur=null,mode="foot",on={main:1,niche:1,poi:1,biz:1,king:1,shelter:0,bike:1};
 Object.keys(C).forEach(function(k){G[k]=L.layerGroup();if(on[k])G[k].addTo(map)});
 function addMk(p,i){var k=C[p.c];p.m=L.marker(p.ll,{icon:L.divIcon({className:"",html:'<div class="mk" style="background:'+k[1]+'"><i style="background:'+k[2]+'"></i></div>',iconSize:[30,30],iconAnchor:[15,34]})}).on("click",function(){sel(i)}).addTo(G[p.c])}
 var gq=[];P.forEach(function(p,i){if(p.ll)addMk(p,i);else if(p.q)gq.push(p)});
@@ -119,8 +144,17 @@ function geoNext(){var p=gq.shift();if(!p)return;var c=null;try{c=JSON.parse(loc
 if(c){p.ll=c;addMk(p,P.indexOf(p));return geoNext()}
 fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pl&q="+encodeURIComponent(p.q)).then(function(r){return r.json()}).then(function(j){if(j.length){p.ll=[+j[0].lat,+j[0].lon];try{localStorage.setItem("g:"+p.n,JSON.stringify(p.ll))}catch(e){}addMk(p,P.indexOf(p))}}).catch(function(){}).then(function(){setTimeout(geoNext,1100)})}
 geoNext();
-Object.keys(C).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.className=on[k]?"on":"";b.style.setProperty("--dx",C[k][4]+"px");b.style.setProperty("--dy",C[k][5]+"px");b.innerHTML=C[k][3]+"<small>"+C[k][0]+"</small>";
+Object.keys(C).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.className=on[k]?"on":"";var an=(165-25*ks.indexOf(k))*Math.PI/180;b.style.setProperty("--dx",Math.round(135*Math.cos(an))+"px");b.style.setProperty("--dy",Math.round(-135*Math.sin(an))+"px");b.innerHTML=C[k][3]+"<small>"+C[k][0]+"</small>";
 b.onclick=function(){on[k]=!on[k];on[k]?G[k].addTo(map):map.removeLayer(G[k]);b.classList.toggle("on",!!on[k])};$("fan").appendChild(b)});
+
+var bikeLoaded=false;
+function drawBikes(d){d.forEach(function(l){L.polyline(l,{color:"#1f7a8c",weight:4,opacity:.9}).addTo(G.bike)});toast("Ścieżki rowerowe: "+d.length+" odcinków (OpenStreetMap)")}
+function loadBikes(){if(bikeLoaded)return;bikeLoaded=true;var c=null;try{c=JSON.parse(localStorage.getItem("bikes:v1"))}catch(e){}
+if(c&&Date.now()-c.t<6048e5)return drawBikes(c.d);
+var b="53.96,15.72,54.12,16.02",q='[out:json][timeout:30];relation["route"="bicycle"]('+b+')->.r;(way["highway"="cycleway"]('+b+');way["highway"~"^(path|track|footway)$"]["bicycle"="designated"]('+b+');way(r.r)('+b+'););out geom;';
+fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)}).then(function(r){return r.json()}).then(function(j){var d=[];j.elements.forEach(function(e){if(e.geometry)d.push(e.geometry.map(function(p){return[p.lat,p.lon]}))});
+try{localStorage.setItem("bikes:v1",JSON.stringify({t:Date.now(),d:d}))}catch(e){}drawBikes(d)}).catch(function(){bikeLoaded=false;toast("Nie udało się pobrać ścieżek rowerowych")})}
+loadBikes();
 function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(function(){e.style.display="none"},3500)}
 function clearRoute(){if(rl){map.removeLayer(rl);rl=null}$("s-r").hidden=true}
 function sel(i){cur=i;var p=P[i];clearRoute();$("s-t").textContent=C[p.c][0];$("s-n").textContent=p.n;$("s-d").textContent=p.d||"";
@@ -128,7 +162,7 @@ function row(l,v){return"<div style='margin:2px 0'><b>"+l+":</b> "+v+"</div>"}va
 if(p.a)x+=row("Adres",esc(p.a));
 if(p.c=="biz"||p.t||p.h){x+=row("Telefon",p.t?"<a href='tel:"+p.t.replace(/\s/g,"")+"'>"+esc(p.t)+"</a>":"brak danych");x+=row("Godziny",p.h?esc(p.h):"brak danych")}
 if(p.w)x+=row("WWW","<a href='"+esc(p.w)+"' target='_blank' rel='noopener'>"+esc(p.w.replace(/^https?:\/\/(www\.)?/,""))+"</a>");
-$("s-x").innerHTML=x;$("gm").href=p.ll?"https://www.google.com/maps/dir/?api=1&destination="+p.ll[0]+","+p.ll[1]:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.n+" Karlino");
+if(me&&p.ll){var dm=me.getLatLng().distanceTo(p.ll);x+=row("Odległość",(dm<1000?Math.round(dm)+" m":(dm/1000).toFixed(1)+" km")+" w linii prostej")}$("s-x").innerHTML=x;$("gm").href=p.ll?"https://www.google.com/maps/dir/?api=1&destination="+p.ll[0]+","+p.ll[1]:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.n+" Karlino");
 $("sheet").classList.add("on");$("panel").classList.remove("on");if(p.ll)map.flyTo(p.ll,17)}
 function route(){var p=P[cur];if(!p.ll){$("s-r").hidden=false;$("s-r").textContent="Brak współrzędnych tego miejsca.";return}var o=me?me.getLatLng():L.latLng(HOME),r=$("s-r");r.hidden=false;r.textContent="Szukam trasy…";
 var prof={foot:"routed-foot",bike:"routed-bike",car:"routed-car"}[mode];
@@ -137,9 +171,13 @@ var t=j.routes[0];if(rl)map.removeLayer(rl);rl=L.geoJSON(t.geometry,{style:{colo
 r.textContent=(me?"Z Twojej pozycji":"Z centrum Karlina")+" · "+(t.distance/1000).toFixed(1)+" km · "+Math.max(1,Math.round(t.duration/60))+" min"}).catch(function(){r.textContent="Nie udało się pobrać trasy. Użyj Map Google poniżej."})}
 $("go").onclick=route;
 $("modes").onclick=function(e){var b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[].forEach.call($("modes").children,function(x){x.classList.toggle("on",x==b)});if(rl)route()};
-function locate(){map.locate({setView:true,maxZoom:17,enableHighAccuracy:true})}
-map.on("locationfound",function(e){if(me)map.removeLayer(me);me=L.marker(e.latlng,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(map)});
-map.on("locationerror",function(){toast("Brak dostępu do lokalizacji. Zezwól w ustawieniach przeglądarki.")});
+var acc=null,tracking=false,first=true;
+function locate(){if(!tracking){tracking=true;first=true;$("loc").style.background="#F9B500";map.locate({watch:true,setView:false,enableHighAccuracy:true,maximumAge:10000,timeout:20000});toast("Szukam Twojej lokalizacji…")}else if(me){map.flyTo(me.getLatLng(),17)}}
+map.on("locationfound",function(e){if(me)me.setLatLng(e.latlng);else me=L.marker(e.latlng,{zIndexOffset:1000,icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(map);
+if(acc)acc.setLatLng(e.latlng).setRadius(e.accuracy);else acc=L.circle(e.latlng,{radius:e.accuracy,color:"#2a7de1",weight:1,fillOpacity:.1}).addTo(map);
+if(first){first=false;map.flyTo(e.latlng,Math.max(map.getZoom(),16));toast("Twoja lokalizacja (±"+Math.round(e.accuracy)+" m)")}});
+map.on("locationerror",function(e){tracking=false;$("loc").style.background="";toast(e.code==1?"Brak zgody na lokalizację. Zezwól w ustawieniach przeglądarki.":"Nie udało się ustalić lokalizacji. Wymagany jest adres https.")});
+try{navigator.permissions.query({name:"geolocation"}).then(function(r){if(r.state=="granted")locate()})}catch(e){}
 map.on("contextmenu",function(e){toast(e.latlng.lat.toFixed(5)+", "+e.latlng.lng.toFixed(5))});
 map.on("click",function(){$("sheet").classList.remove("on")});
 $("loc").onclick=locate;$("zi").onclick=function(){map.zoomIn()};$("zo").onclick=function(){map.zoomOut()};
@@ -166,9 +204,12 @@ function openGaz(i){var g=GL[i];if(!g.plik){window.open(g.zrodlo,"_blank");retur
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 pdfjsLib.getDocument(g.plik).promise.then(function(d){pdf=d;pg=1;z=1;$("rd-m").innerHTML="";$("rd-c").style.display="inline-block";page()}).catch(function(){$("rd-m").innerHTML="Nie można otworzyć pliku "+esc(g.plik)+". Wgraj PDF do folderu gazeta"+(g.zrodlo?" albo <a href='"+esc(g.zrodlo)+"' target='_blank' rel='noopener'>otwórz oryginał</a>":"")+"."})}
 function page(){if(!pdf)return;pdf.getPage(pg).then(function(p){var w=$("rd-b").clientWidth-16,v=p.getViewport({scale:1}),sc=w/v.width*z,r=window.devicePixelRatio||1,vp=p.getViewport({scale:sc*r}),c=$("rd-c");
-c.width=vp.width;c.height=vp.height;c.style.width=vp.width/r+"px";c.style.height=vp.height/r+"px";p.render({canvasContext:c.getContext("2d"),viewport:vp});$("rd-n").textContent=pg+" / "+pdf.numPages;$("rd-b").scrollTop=0})}
+c.width=vp.width;c.height=vp.height;c.style.width=vp.width/r+"px";c.style.height=vp.height/r+"px";p.render({canvasContext:c.getContext("2d"),viewport:vp});$("rd-n").textContent=pg+" / "+pdf.numPages;$("rd-b").scrollTop=0;$("rd-b").style.touchAction=z>1?"auto":"pan-y pinch-zoom"})}
 $("rd-p").onclick=function(){if(pdf&&pg>1){pg--;page()}};$("rd-nx").onclick=function(){if(pdf&&pg<pdf.numPages){pg++;page()}};
 $("rd-z1").onclick=function(){z=Math.max(.6,z-.25);page()};$("rd-z2").onclick=function(){z=Math.min(4,z+.25);page()};
+var sx=0,sy=0;$("rd-b").addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("rd-b").addEventListener("touchend",function(e){if(!pdf||z>1)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0&&pg<pdf.numPages){pg++;page()}else if(dx>0&&pg>1){pg--;page()}}},{passive:true});
+document.addEventListener("keydown",function(e){if(!$("rd").classList.contains("on"))return;if(e.key=="ArrowRight")$("rd-nx").click();if(e.key=="ArrowLeft")$("rd-p").click();if(e.key=="Escape")$("rd-x").click()});
 $("rd-x").onclick=function(){$("rd").classList.remove("on")};
 document.querySelectorAll(".nav .it").forEach(function(b){b.onclick=function(){document.querySelectorAll(".nav .it").forEach(function(e){e.classList.remove("on")});b.classList.add("on");$("nav").classList.remove("open");
 var t=b.dataset.t;if(t=="map"){$("panel").classList.remove("on");return}
