@@ -99,7 +99,7 @@ body{color:var(--ink);font:600 15px/1.4 "Nunito","Segoe UI",Arial,sans-serif;-we
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},HOME=[54.0365,15.8780];
-var C={main:["Najważniejsze","#1d1b16","#F9B500","★"],niche:["Niszowe","#F9B500","#1d1b16","◆"],poi:["Parki i rekreacja","#3e8e41","#fff","♣"],biz:["Sklepy, firmy, usługi","#2f6f4f","#fff","●"],king:["Ślady królów","#8a5a00","#fff","♛"],shelter:["Schrony","#3b5568","#fff","▣"],bike:["Ścieżki rowerowe","#1f7a8c","#fff","🚲"]};var ks=Object.keys(C);
+var C={main:["Najważniejsze","#1d1b16","#F9B500","★"],niche:["Niszowe","#F9B500","#1d1b16","◆"],poi:["Parki i rekreacja","#3e8e41","#fff","♣"],biz:["Sklepy, firmy, usługi","#2f6f4f","#fff","●"],king:["Ślady królów","#8a5a00","#fff","♛"],shelter:["Schrony","#3b5568","#fff","▣"],bike:["Ścieżki rowerowe","#1f7a8c","#fff","🚲"],trip:["Wyprawy i Kołobrzeg","#a23b72","#fff","⚑"]};var ks=Object.keys(C);
 /* Współrzędne PRZYBLIŻONE – popraw po sprawdzeniu (przytrzymaj palec na mapie, by odczytać współrzędne). */
 var P=[
 {"n": "Urząd Miejski w Karlinie", "c": "main", "ll": [54.033364, 15.876473], "a": "Plac Jana Pawła II 6", "t": "94 311 72 73", "h": "pn–pt 7:00–15:00", "d": "Ratusz z 1908 r. – eklektyczny budynek z elementami neogotyku i neorenesansu, obok kościoła."},
@@ -107,7 +107,7 @@ var P=[
 {"n": "Stacja kolejowa Karlino", "c": "main", "ll": [54.045246, 15.883261], "a": "ul. Dworcowa", "d": "Stacja kolejowa na linii przecinającej miasto."},
 {"n": "Kamień młyński", "c": "niche", "ll": [54.0352409, 15.8759543], "a": "ul. Koszalińska 17", "d": "Głaz z tablicą informacyjną. Wg tablicy to kamień z XIX w., zakupiony i pozostawiony w parku dworskim."},
 {"n": "Kanał Młyński", "c": "niche", "ll": [54.0365, 15.875], "d": "Ciąg pieszy wzdłuż Kanału Młyńskiego i Parsęty. Pozycja orientacyjna."},
-{"n": "Stary Kolejowy Szlak", "c": "niche", "ll": [54.0425, 15.883], "d": "Trasa rowerowa Bezpraw – Karlino (ok. 30,8 km). Pozycja orientacyjna."},
+{"n": "Stary Kolejowy Szlak (trasa nr 15)", "c": "niche", "ll": [54.045246, 15.883261], "a": "ul. Dworcowa (miejsce odpoczynku)", "w": "https://rowery.wzp.pl/en/4506-pomorze-zachodnie-old-railway-trail-stage-i-kolobrzeg-bialogard", "d": "Trasa po dawnej kolejce wąskotorowej i torowisku. Etap I Kołobrzeg – Białogard ma ok. 48,5 km i prowadzi przez Karlino. Przy ul. Dworcowej jest miejsce odpoczynku ze stolikiem, wiatą i stacją naprawczą rowerów. Wariant Karlino – Kołobrzeg ma ok. 52 km (bikemap.net/en/r/2935776)."},
 {"n": "Miejsce przejścia króla", "c": "king", "ll": [54.034, 15.877], "d": "Zarezerwowany punkt. Dodam po weryfikacji historycznej."},
 {"n": "Schron – lokalizacja 1", "c": "shelter", "ll": [54.0345, 15.875], "d": "Przykładowy znacznik. Publicznego planu schronów nie znalazłem."},
 {"n": "Schron – lokalizacja 2", "c": "shelter", "ll": [54.036, 15.88], "d": "Przykładowy znacznik do uzupełnienia."},
@@ -147,10 +147,21 @@ var P=[
 {"n": "Obiadek Karlino", "c": "biz", "ll": [54.0355196, 15.8786274], "a": "ul. Koszalińska 39/7", "d": "Domowe obiady, zwykle zestaw dnia.", "h": "pn–pt 10:00–16:30; sob 10:00–15:00; niedz. nieczynne"},
 {"n": "Lievito Pizza", "c": "biz", "ll": [54.0404788, 15.8812385], "a": "ul. Koszalińska 83", "d": "Pizzeria.", "t": "577 672 299", "h": "pn nieczynne; wt–czw 13:00–20:00; pt–sob 12:00–21:00; niedz. 12:00–20:00"},
 {"n": "Przychodnia NZOZ (Koszalińska 25)", "c": "biz", "ll": [54.0347026, 15.8784665], "a": "ul. Koszalińska 25", "d": "Podstawowa opieka zdrowotna.", "t": "94 311 62 66"},
-{"n": "Twój lekarz NZOZ", "c": "biz", "ll": [54.0339809, 15.8775548], "a": "ul. Koszalińska 15", "d": "Praktyka lekarska.", "t": "94 311 64 44", "h": "pn–pt 8:00–15:30; weekend nieczynne"}];
+{"n": "Twój lekarz NZOZ", "c": "biz", "ll": [54.0339809, 15.8775548], "a": "ul. Koszalińska 15", "d": "Praktyka lekarska.", "t": "94 311 64 44", "h": "pn–pt 8:00–15:30; weekend nieczynne"},
+{"n": "Latarnia morska w Kołobrzegu", "c": "trip", "ll": [54.1864, 15.554231], "a": "ul. Morska 1", "d": "Zabytkowa latarnia z tarasem widokowym na port i Bałtyk. Zamknięte są wyższe partie wieży i lampa. Bilety niedrogie, płatność kartą.", "h": "codziennie 10:00–21:00"},
+{"n": "Molo w Kołobrzegu", "c": "trip", "ll": [54.1869966, 15.5619293], "a": "ul. Jana Szymańskiego", "d": "Molo z widokiem na plażę i morze. Wejście płatne (wg opinii ok. 9 zł).", "t": "94 355 15 00", "h": "całodobowo"},
+{"n": "Park im. S. Żeromskiego", "c": "trip", "ll": [54.18581, 15.575726], "a": "Al. Nadmorska", "d": "Duży park nad morzem z alejkami rowerowymi i spacerowymi, siłownią plenerową i toaletami. Ścieżka prowadzi prosto do mola.", "h": "całodobowo"},
+{"n": "Bazylika konkatedralna NMP", "c": "trip", "ll": [54.1759943, 15.5741923], "a": "ul. Mariacka 5", "d": "Gotycka bazylika z wieżą widokową (wejście płatne, ok. 30 min na zwiedzanie).", "t": "94 352 61 50"},
+{"n": "Dworzec Kołobrzeg", "c": "trip", "ll": [54.1821631, 15.5700168], "a": "Al. Kolejowa 5", "d": "Stacja w Kołobrzegu na linii przez Karlino i Białogard.", "h": "codziennie 5:00–22:00"},
+{"n": "Budzistowo", "c": "trip", "ll": [54.1580162, 15.5812388], "a": "gmina Kołobrzeg", "d": "Wieś na terenie dawnego przedlokacyjnego Kołobrzegu. W dokumencie gminy planowano tu ścieżkę edukacyjną „Wrota czasu”."},
+{"n": "Dygowo", "c": "trip", "ll": [54.1307265, 15.7192687], "a": "gmina Dygowo", "d": "Miejscowość na jednym z wariantów trasy Karlino – Kołobrzeg (wg bikemap.net)."},
+{"n": "Pałac w Myślinie (Gościno)", "c": "trip", "ll": [54.0292846, 15.6910631], "a": "Myślino, gmina Gościno", "d": "Pałac z poł. XIX w. Teren ogrodzony i zarośnięty, wg opinii brak dostępu."},
+{"n": "Kościół w Lubiechowie", "c": "trip", "ll": [54.0652386, 15.8388613], "a": "Lubiechowo", "d": "Kościół św. Józefa Oblubieńca NMP przy Starym Kolejowym Szlaku. Obok kapliczka św. Ottona (wg broszury gminy)."},
+{"n": "Spichlerz", "c": "niche", "ll": [54.0317633, 15.8760719], "a": "ul. Spichrzowa 7", "d": "Neogotycki spichlerz z końca XIX w., część dawnego kompleksu młyna, w konstrukcji szkieletowej. Wg opinii pusty i niszczejący.", "h": "całodobowo (z zewnątrz)"},
+{"n": "Start ścieżki Karlino – Mierzyn", "c": "niche", "ll": [54.0449, 15.8868], "a": "przy stacji paliw, Koszalińska / Kołobrzeska", "d": "Stąd ruszają ścieżka rowerowa przez Brzeźno obok zakładu Homanit aż do granicy gminy. Pozycja orientacyjna wg broszury gminy."}];
 var map=L.map("map",{zoomControl:false,attributionControl:false}).setView(HOME,15);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-var G={},mk=[],me=null,rl=null,cur=null,mode="foot",on={main:1,niche:1,poi:1,biz:1,king:1,shelter:0,bike:1};
+var G={},mk=[],me=null,rl=null,cur=null,mode="foot",on={main:1,niche:1,poi:1,biz:1,king:1,shelter:0,bike:1,trip:1};
 Object.keys(C).forEach(function(k){G[k]=L.layerGroup();if(on[k])G[k].addTo(map)});
 function addMk(p,i){var k=C[p.c];p.m=L.marker(p.ll,{icon:L.divIcon({className:"",html:'<div class="mk" style="background:'+k[1]+'"><i style="background:'+k[2]+'"></i></div>',iconSize:[30,30],iconAnchor:[15,34]})}).on("click",function(){sel(i)}).addTo(G[p.c])}
 var gq=[];P.forEach(function(p,i){if(p.ll)addMk(p,i);else if(p.q)gq.push(p)});
@@ -158,17 +169,17 @@ function geoNext(){var p=gq.shift();if(!p)return;var c=null;try{c=JSON.parse(loc
 if(c){p.ll=c;addMk(p,P.indexOf(p));return geoNext()}
 fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pl&q="+encodeURIComponent(p.q)).then(function(r){return r.json()}).then(function(j){if(j.length){p.ll=[+j[0].lat,+j[0].lon];try{localStorage.setItem("g:"+p.n,JSON.stringify(p.ll))}catch(e){}addMk(p,P.indexOf(p))}}).catch(function(){}).then(function(){setTimeout(geoNext,1100)})}
 geoNext();
-Object.keys(C).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.className=on[k]?"on":"";var an=(165-25*ks.indexOf(k))*Math.PI/180;b.style.setProperty("--dx",Math.round(135*Math.cos(an))+"px");b.style.setProperty("--dy",Math.round(-135*Math.sin(an))+"px");var bl=document.createElement("div");bl.className="blob"+(on[k]?" on":"");["--dx","--dy"].forEach(function(p){bl.style.setProperty(p,b.style.getPropertyValue(p))});var dl=ks.indexOf(k)*45+"ms";bl.style.transitionDelay=dl;b.style.setProperty("--dl",dl);b.innerHTML=C[k][3]+"<small>"+C[k][0]+"</small>";
+Object.keys(C).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.className=on[k]?"on":"";var an=(165-150/(ks.length-1)*ks.indexOf(k))*Math.PI/180;b.style.setProperty("--dx",Math.round(150*Math.cos(an))+"px");b.style.setProperty("--dy",Math.round(-150*Math.sin(an))+"px");var bl=document.createElement("div");bl.className="blob"+(on[k]?" on":"");["--dx","--dy"].forEach(function(p){bl.style.setProperty(p,b.style.getPropertyValue(p))});var dl=ks.indexOf(k)*45+"ms";bl.style.transitionDelay=dl;b.style.setProperty("--dl",dl);b.innerHTML=C[k][3]+"<small>"+C[k][0]+"</small>";
 b.onclick=function(){on[k]=!on[k];on[k]?G[k].addTo(map):map.removeLayer(G[k]);if(k=="bike"&&on[k])loadBikes();b.classList.toggle("on",!!on[k]);bl.classList.toggle("on",!!on[k])};$("fan").appendChild(b);$("goo").appendChild(bl)});
 
 var bikeLoaded=false;
 function drawBikes(d){d.forEach(function(l){L.polyline(l,{color:"#1f7a8c",weight:4,opacity:.9}).addTo(G.bike)});toast("Ścieżki rowerowe: "+d.length+" odcinków (OpenStreetMap)")}
-var BQ='[out:json][timeout:60];relation["route"="bicycle"](53.98,15.74,54.11,16.0)->.r;(way["highway"="cycleway"](53.98,15.74,54.11,16.0);way["highway"~"^(path|track|footway)$"]["bicycle"="designated"](53.98,15.74,54.11,16.0);way(r.r)(53.98,15.74,54.11,16.0););out geom;',
+var BQ='[out:json][timeout:60];relation["route"="bicycle"](53.98,15.5,54.25,16.0)->.r;(way["highway"="cycleway"](53.98,15.5,54.25,16.0);way["highway"~"^(path|track|footway)$"]["bicycle"="designated"](53.98,15.5,54.25,16.0);way(r.r)(53.98,15.5,54.25,16.0););out geom;',
 M=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.openstreetmap.fr/api/interpreter"];
-function liveBikes(){var c=null;try{c=JSON.parse(localStorage.getItem("bikes:v1"))}catch(e){}if(c&&Date.now()-c.t<6048e5)return drawBikes(c.d);
+function liveBikes(){var c=null;try{c=JSON.parse(localStorage.getItem("bikes:v2"))}catch(e){}if(c&&Date.now()-c.t<6048e5)return drawBikes(c.d);
 var i=0;(function next(){if(i>=M.length){bikeLoaded=false;return toast("Nie udało się pobrać ścieżek rowerowych. Wyłącz i włącz warstwę rowerka, by spróbować ponownie.")}
 fetch(M[i++],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(BQ)}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var d=[];j.elements.forEach(function(e){if(e.geometry)d.push(e.geometry.map(function(p){return[p.lat,p.lon]}))});if(!d.length)throw 0;
-try{localStorage.setItem("bikes:v1",JSON.stringify({t:Date.now(),d:d}))}catch(e){}drawBikes(d)}).catch(next)})()}
+try{localStorage.setItem("bikes:v2",JSON.stringify({t:Date.now(),d:d}))}catch(e){}drawBikes(d)}).catch(next)})()}
 function loadBikes(){if(bikeLoaded)return;bikeLoaded=true;fetch("sciezki.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.d||!j.d.length)throw 0;drawBikes(j.d)}).catch(liveBikes)}
 loadBikes();
 function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(function(){e.style.display="none"},3500)}
