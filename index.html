@@ -159,15 +159,17 @@ if(c){p.ll=c;addMk(p,P.indexOf(p));return geoNext()}
 fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pl&q="+encodeURIComponent(p.q)).then(function(r){return r.json()}).then(function(j){if(j.length){p.ll=[+j[0].lat,+j[0].lon];try{localStorage.setItem("g:"+p.n,JSON.stringify(p.ll))}catch(e){}addMk(p,P.indexOf(p))}}).catch(function(){}).then(function(){setTimeout(geoNext,1100)})}
 geoNext();
 Object.keys(C).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.className=on[k]?"on":"";var an=(165-25*ks.indexOf(k))*Math.PI/180;b.style.setProperty("--dx",Math.round(135*Math.cos(an))+"px");b.style.setProperty("--dy",Math.round(-135*Math.sin(an))+"px");var bl=document.createElement("div");bl.className="blob"+(on[k]?" on":"");["--dx","--dy"].forEach(function(p){bl.style.setProperty(p,b.style.getPropertyValue(p))});var dl=ks.indexOf(k)*45+"ms";bl.style.transitionDelay=dl;b.style.setProperty("--dl",dl);b.innerHTML=C[k][3]+"<small>"+C[k][0]+"</small>";
-b.onclick=function(){on[k]=!on[k];on[k]?G[k].addTo(map):map.removeLayer(G[k]);b.classList.toggle("on",!!on[k]);bl.classList.toggle("on",!!on[k])};$("fan").appendChild(b);$("goo").appendChild(bl)});
+b.onclick=function(){on[k]=!on[k];on[k]?G[k].addTo(map):map.removeLayer(G[k]);if(k=="bike"&&on[k])loadBikes();b.classList.toggle("on",!!on[k]);bl.classList.toggle("on",!!on[k])};$("fan").appendChild(b);$("goo").appendChild(bl)});
 
 var bikeLoaded=false;
 function drawBikes(d){d.forEach(function(l){L.polyline(l,{color:"#1f7a8c",weight:4,opacity:.9}).addTo(G.bike)});toast("Ścieżki rowerowe: "+d.length+" odcinków (OpenStreetMap)")}
-function loadBikes(){if(bikeLoaded)return;bikeLoaded=true;var c=null;try{c=JSON.parse(localStorage.getItem("bikes:v1"))}catch(e){}
-if(c&&Date.now()-c.t<6048e5)return drawBikes(c.d);
-var b="53.96,15.72,54.12,16.02",q='[out:json][timeout:30];relation["route"="bicycle"]('+b+')->.r;(way["highway"="cycleway"]('+b+');way["highway"~"^(path|track|footway)$"]["bicycle"="designated"]('+b+');way(r.r)('+b+'););out geom;';
-fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)}).then(function(r){return r.json()}).then(function(j){var d=[];j.elements.forEach(function(e){if(e.geometry)d.push(e.geometry.map(function(p){return[p.lat,p.lon]}))});
-try{localStorage.setItem("bikes:v1",JSON.stringify({t:Date.now(),d:d}))}catch(e){}drawBikes(d)}).catch(function(){bikeLoaded=false;toast("Nie udało się pobrać ścieżek rowerowych")})}
+var BQ='[out:json][timeout:60];relation["route"="bicycle"](53.98,15.74,54.11,16.0)->.r;(way["highway"="cycleway"](53.98,15.74,54.11,16.0);way["highway"~"^(path|track|footway)$"]["bicycle"="designated"](53.98,15.74,54.11,16.0);way(r.r)(53.98,15.74,54.11,16.0););out geom;',
+M=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.openstreetmap.fr/api/interpreter"];
+function liveBikes(){var c=null;try{c=JSON.parse(localStorage.getItem("bikes:v1"))}catch(e){}if(c&&Date.now()-c.t<6048e5)return drawBikes(c.d);
+var i=0;(function next(){if(i>=M.length){bikeLoaded=false;return toast("Nie udało się pobrać ścieżek rowerowych. Wyłącz i włącz warstwę rowerka, by spróbować ponownie.")}
+fetch(M[i++],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(BQ)}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var d=[];j.elements.forEach(function(e){if(e.geometry)d.push(e.geometry.map(function(p){return[p.lat,p.lon]}))});if(!d.length)throw 0;
+try{localStorage.setItem("bikes:v1",JSON.stringify({t:Date.now(),d:d}))}catch(e){}drawBikes(d)}).catch(next)})()}
+function loadBikes(){if(bikeLoaded)return;bikeLoaded=true;fetch("sciezki.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.d||!j.d.length)throw 0;drawBikes(j.d)}).catch(liveBikes)}
 loadBikes();
 function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(function(){e.style.display="none"},3500)}
 function clearRoute(){if(rl){map.removeLayer(rl);rl=null}$("s-r").hidden=true}
