@@ -4,7 +4,7 @@ import json, sys, time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-BBOX = "53.98,15.74,54.11,16.0"
+BBOX = "53.98,15.5,54.25,16.0"
 QUERY = ('[out:json][timeout:60];relation["route"="bicycle"](%s)->.r;'
          '(way["highway"="cycleway"](%s);way["highway"~"^(path|track|footway)$"]["bicycle"="designated"](%s);way(r.r)(%s););out geom;') % ((BBOX,) * 4)
 MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
