@@ -80,14 +80,6 @@
     "obraz": "https://cms-v2-files.idcom-jst.pl/sites/98/wiadomosci/155375/fotos/zajawka_3_kroli.jpg"
   },
   {
-    "tytul": "Spotkanie informacyjne – program „Czyste Powietrze”",
-    "data": "9.12.2026",
-    "kategoria": "Aktualności",
-    "tekst": "Serdecznie zapraszamy mieszkańców Gminy Karlino na spotkanie informacyjne dotyczące programu „Czyste Powietrze”.\nKiedy: 16 grudnia 2026 r. (środa), godz. 14:00–16:00Gdzie: Karliński Ośrodek Kultury...",
-    "link": "https://karlino.pl/wiadomosci/155302/spotkanie-informacyjne--program-czyste-powietrze",
-    "obraz": "https://cms-v2-files.idcom-jst.pl/sites/98/wiadomosci/155302/fotos/spotkanie_z_mieszkancami_16.2.2026_r._w_ramach_pp_czyste_powietrze.jpg"
-  },
-  {
     "tytul": "Karliński Dzień Wolontariusza",
     "data": "7.12.2026",
     "kategoria": "Aktualności",
@@ -126,5 +118,13 @@
     "tekst": "Liczą się Wasze doświadczenia zarówno podczas codziennych dojazdów do pracy czy na zakupy, okazjonalnych wizyt u lekarza, jak i dalszych podróży np. turystycznych. Każda opinia jest ważna – niezale...",
     "link": "https://karlino.pl/wiadomosci/154440/jak-sie-podrozuje-w-polsce-podziel-sie-swoja-opinia",
     "obraz": "https://cms-v2-files.idcom-jst.pl/sites/98/wiadomosci/154440/fotos/6e413a79-8677-4590-8d8d-98e2c0a9259e.png"
+  },
+  {
+    "tytul": "Informacja o zmianie kodów PKD",
+    "data": "27.11.2026",
+    "kategoria": "Komunikaty",
+    "tekst": "Do 31 grudnia 2026 r. trwa okres przejściowy, w którym można stosować albo kody PKD 2007, albo kody PKD 2025. Od 1 stycznia 2027 r. będzie można wykorzystywać tylko kody PKD 2025.Obowiązek aktualiz...",
+    "link": "https://karlino.pl/wiadomosci/154395/informacja-o-zmianie-kodow-pkd",
+    "obraz": "https://cms-v2-files.idcom-jst.pl/sites/98/wiadomosci/154395/fotos/kas_winieta.jpg"
   }
 ]
